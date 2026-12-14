@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { reportNewGoogleAdsConversion } from "./googleAdsEvents";
 
 const whatsapp = "https://wa.me/5511968194802";
 const quoteWhatsapp = "https://wa.me/5511980350415";
@@ -57,10 +58,20 @@ function cleanQuoteValue(value, maxLength) {
     .slice(0, maxLength);
 }
 
-function reportWhatsAppConversion() {
+function reportLegacyWhatsAppConversion() {
   if (typeof window !== "undefined" && typeof window.gtag_report_conversion === "function") {
     window.gtag_report_conversion();
   }
+}
+
+function reportWhatsAppConversion() {
+  reportLegacyWhatsAppConversion();
+  reportNewGoogleAdsConversion("whatsapp");
+}
+
+function reportQuoteConversion() {
+  reportLegacyWhatsAppConversion();
+  reportNewGoogleAdsConversion("form");
 }
 
 export function App() {
@@ -213,7 +224,7 @@ export function App() {
       setQuoteFeedback("O navegador bloqueou a nova aba. Permita pop-ups para abrir o WhatsApp.");
       return;
     }
-    reportWhatsAppConversion();
+    reportQuoteConversion();
     try {
       window.sessionStorage.setItem("cambiofix:quote:last-submit", String(now));
     } catch {
@@ -236,7 +247,7 @@ export function App() {
         </nav>
         <div className="header-actions">
           <a className="button button-green" href={whatsapp} target="_blank" rel="noreferrer" onClick={reportWhatsAppConversion}><img className="whatsapp-icon" src="/assets/whatsapp.png" alt="" /> WhatsApp</a>
-          <a className="button button-light" href="tel:5511968194802">Ligar: 11 96819-4802</a>
+          <a className="button button-light" href="tel:5511968194802" onClick={() => reportNewGoogleAdsConversion("phone")}>Ligar: 11 96819-4802</a>
         </div>
         <button className="menu-toggle" aria-label="Abrir menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /><span /></button>
       </header>
